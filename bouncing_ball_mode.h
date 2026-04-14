@@ -58,7 +58,7 @@ void initializeBouncingBallMode() {
 }
 
 void drawBouncingBallMode() {
-  tft.fillScreen(THEME_BG);
+  uiFillScreen(THEME_BG);
   drawHeader("ZEN", "Ambient Bouncing");
   
   // Controls
@@ -70,11 +70,11 @@ void drawBouncingBallMode() {
   drawRoundButton(270, 200, 40, 25, "OCT", THEME_PRIMARY);
   
   // Status display
-  tft.setTextColor(THEME_TEXT_DIM, THEME_BG);
+  uiSetTextColor(THEME_TEXT_DIM, THEME_BG);
   String keyName = getNoteNameFromMIDI(ballKey);
-  tft.drawString(keyName + " " + scales[ballScale].name, 10, 180, 1);
-  tft.drawString("Oct:" + String(ballOctave), 200, 180, 1);
-  tft.drawString("Balls:" + String(numActiveBalls), 270, 180, 1);
+  uiDrawString(keyName + " " + scales[ballScale].name, 10, 180, 1);
+  uiDrawString("Oct:" + String(ballOctave), 200, 180, 1);
+  uiDrawString("Balls:" + String(numActiveBalls), 270, 180, 1);
   
   drawWalls();
   drawBalls();
@@ -223,7 +223,7 @@ void updateBouncingBall() {
   static unsigned long lastUpdate = 0;
   if (millis() - lastUpdate > 16) {
     // Clear entire play area to prevent flickering
-    tft.fillRect(53, 63, 219, 114, THEME_BG);
+    uiFillRect(53, 63, 219, 114, THEME_BG);
     
     updateBalls();
     checkWallCollisions();
@@ -269,8 +269,8 @@ void updateBalls() {
 void drawBalls() {
   for (int i = 0; i < numActiveBalls; i++) {
     if (!balls[i].active) continue;
-    tft.fillCircle(balls[i].x, balls[i].y, balls[i].size, balls[i].color);
-    tft.drawCircle(balls[i].x, balls[i].y, balls[i].size, THEME_TEXT);
+    uiFillCircle(balls[i].x, balls[i].y, balls[i].size, balls[i].color);
+    uiDrawCircle(balls[i].x, balls[i].y, balls[i].size, THEME_TEXT);
   }
 }
 
@@ -289,12 +289,12 @@ void drawWalls() {
     }
     
     // Draw wall
-    tft.fillRect(walls[i].x, walls[i].y, walls[i].w, walls[i].h, color);
+    uiFillRect(walls[i].x, walls[i].y, walls[i].w, walls[i].h, color);
     
     // Add note name for longer walls
     if (walls[i].w > walls[i].h && walls[i].w > 50) {
-      tft.setTextColor(THEME_BG, color);
-      tft.drawCentreString(walls[i].noteName, 
+      uiSetTextColor(THEME_BG, color);
+      uiDrawCentreString(walls[i].noteName, 
                           walls[i].x + walls[i].w/2, 
                           walls[i].y - 2, 1);
     }

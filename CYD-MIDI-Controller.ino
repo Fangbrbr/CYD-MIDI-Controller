@@ -24,6 +24,7 @@
 #include "lfo_mode.h"
 #include "ui_elements.h"
 #include "midi_utils.h"
+#include "serial_midi_dispatcher.h"
 
 // Hardware setup
 #define XPT2046_IRQ 36
@@ -109,14 +110,16 @@ class MIDICallbacks: public BLEServerCallbacks {
 void setup() {
   Serial.begin(115200);
   
+  // Initialize Serial MIDI dispatcher
+  initSerialMidi();
+  
   // Touch setup
   mySpi.begin(XPT2046_CLK, XPT2046_MISO, XPT2046_MOSI, XPT2046_CS);
   ts.begin(mySpi);
   ts.setRotation(1);
   
   // Display setup
-  tft.init();
-  tft.setRotation(1);
+  uiInit();
   pinMode(21, OUTPUT);
   digitalWrite(21, HIGH);
   
@@ -168,7 +171,12 @@ void setup() {
   
   drawMenu();
   updateStatus();
-  Serial.println("MIDI Controller ready!");
+  
+  // Print system status
+  Serial.println("\n=== CYD MIDI Controller Ready ===");
+  printSerialMidiStatus();
+  Serial.println("BLE MIDI: Active (waiting for connection)");
+  Serial.println("=================================\n");
 }
 
 void loop() {
@@ -214,19 +222,19 @@ void loop() {
 }
 
 void drawMenu() {
-  tft.fillScreen(THEME_BG);
+  uiFillScreen(THEME_BG);
   
   // Header
-  tft.fillRect(0, 0, 320, 50, THEME_SURFACE);
-  tft.drawFastHLine(0, 50, 320, THEME_PRIMARY);
-  tft.setTextColor(THEME_PRIMARY, THEME_SURFACE);
-  tft.drawCentreString("MIDI CONTROLLER", 160, 12, 4);
-  tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
-  tft.drawCentreString("Cheap Yellow Display", 160, 32, 2);
+  uiFillRect(0, 0, 320, 50, THEME_SURFACE);
+  uiDrawFastHLine(0, 50, 320, THEME_PRIMARY);
+  uiSetTextColor(THEME_PRIMARY, THEME_SURFACE);
+  uiDrawCentreString("MIDI CONTROLLER", 160, 12, 4);
+  uiSetTextColor(THEME_TEXT_DIM, THEME_SURFACE);
+  uiDrawCentreString("Cheap Yellow Display", 160, 32, 2);
   
   // Version number
-  tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
-  tft.drawString("v0.1", 280, 37, 1);
+  uiSetTextColor(THEME_TEXT_DIM, THEME_SURFACE);
+  uiDrawString("v0.1", 280, 37, 1);
   
   // Dynamic grid layout - 5 icons per row
   int iconSize = 40;
@@ -238,14 +246,14 @@ void drawMenu() {
   
   // Connection status
   if (!deviceConnected) {
-    tft.setTextColor(THEME_ERROR, THEME_BG);
-    tft.drawCentreString("BLE WAITING...", 160, 210, 2);
+    uiSetTextColor(THEME_ERROR, THEME_BG);
+    uiDrawCentreString("BLE WAITING...", 160, 210, 2);
   } else {
     // Clear the waiting message when connected
-    tft.fillRect(100, 200, 120, 20, THEME_BG);
+    uiFillRect(100, 200, 120, 20, THEME_BG);
   }
-  tft.setTextColor(deviceConnected ? THEME_SUCCESS : THEME_ERROR, THEME_BG);
-  tft.drawString(deviceConnected ? "●" : "○", 290, 55, 2);
+  uiSetTextColor(deviceConnected ? THEME_SUCCESS : THEME_ERROR, THEME_BG);
+  uiDrawString(deviceConnected ? "●" : "○", 290, 55, 2);
   
   for (int i = 0; i < numApps; i++) {
     int col = i % cols;
@@ -256,19 +264,19 @@ void drawMenu() {
     // App icon background
     uint16_t iconColor = apps[i].color;
     
-    tft.fillRoundRect(x, y, iconSize, iconSize, 8, iconColor);
-    tft.drawRoundRect(x, y, iconSize, iconSize, 8, THEME_TEXT);
+    uiFillRoundRect(x, y, iconSize, iconSize, 8, iconColor);
+    uiDrawRoundRect(x, y, iconSize, iconSize, 8, THEME_TEXT);
     
     // Draw app-specific graphics
     drawAppGraphics(apps[i].mode, x, y, iconSize);
     
     // Icon symbol
-    tft.setTextColor(THEME_BG, iconColor);
-    tft.drawCentreString(apps[i].symbol, x + iconSize/2, y + iconSize/2 - 8, 2);
+    uiSetTextColor(THEME_BG, iconColor);
+    uiDrawCentreString(apps[i].symbol, x + iconSize/2, y + iconSize/2 - 8, 2);
     
     // App name
-    tft.setTextColor(THEME_TEXT, THEME_BG);
-    tft.drawCentreString(apps[i].name, x + iconSize/2, y + iconSize + 5, 1);
+    uiSetTextColor(THEME_TEXT, THEME_BG);
+    uiDrawCentreString(apps[i].name, x + iconSize/2, y + iconSize + 5, 1);
   }
 }
 
@@ -280,7 +288,7 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int totalWidth = 5 * keyWidth + 4 * 1; // 5 keys + 4 gaps
         int startX = x + (iconSize - totalWidth) / 2;
         for (int i = 0; i < 5; i++) {
-          tft.fillRect(startX + i*5, y + iconSize/2 - 6, keyWidth, 12, THEME_BG);
+          uiFillRect(startX + i*5, y + iconSize/2 - 6, keyWidth, 12, THEME_BG);
         }
       }
       break;
@@ -293,7 +301,7 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int startY = y + (iconSize - totalH) / 2;
         for (int r = 0; r < 3; r++) {
           for (int c = 0; c < 4; c++) {
-            tft.fillRect(startX + c*(gridW+gapX), startY + r*(gridH+gapY), gridW, gridH, THEME_BG);
+            uiFillRect(startX + c*(gridW+gapX), startY + r*(gridH+gapY), gridW, gridH, THEME_BG);
           }
         }
       }
@@ -302,10 +310,10 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
       {
         int centerX = x + iconSize/2;
         int centerY = y + iconSize/2;
-        tft.drawCircle(centerX, centerY, 12, THEME_BG);
-        tft.fillCircle(centerX - 6, centerY - 4, 2, THEME_BG);
-        tft.fillCircle(centerX + 5, centerY + 2, 2, THEME_BG);
-        tft.fillCircle(centerX - 2, centerY + 6, 2, THEME_BG);
+        uiDrawCircle(centerX, centerY, 12, THEME_BG);
+        uiFillCircle(centerX - 6, centerY - 4, 2, THEME_BG);
+        uiFillCircle(centerX + 5, centerY + 2, 2, THEME_BG);
+        uiFillCircle(centerX - 2, centerY + 6, 2, THEME_BG);
       }
       break;
     case PHYSICS_DROP: // DROP - balls falling on platforms
@@ -313,22 +321,22 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int centerX = x + iconSize/2;
         int centerY = y + iconSize/2;
         // Draw platforms
-        tft.fillRect(centerX - 10, centerY + 8, 8, 2, THEME_BG);
-        tft.fillRect(centerX + 4, centerY + 4, 6, 2, THEME_BG);
+        uiFillRect(centerX - 10, centerY + 8, 8, 2, THEME_BG);
+        uiFillRect(centerX + 4, centerY + 4, 6, 2, THEME_BG);
         // Draw falling balls
-        tft.fillCircle(centerX - 6, centerY - 8, 2, THEME_BG);
-        tft.fillCircle(centerX + 2, centerY - 4, 2, THEME_BG);
-        tft.fillCircle(centerX + 8, centerY, 2, THEME_BG);
+        uiFillCircle(centerX - 6, centerY - 8, 2, THEME_BG);
+        uiFillCircle(centerX + 2, centerY - 4, 2, THEME_BG);
+        uiFillCircle(centerX + 8, centerY, 2, THEME_BG);
       }
       break;
     case RANDOM_GENERATOR: // RNG - random dots
       {
         int centerX = x + iconSize/2;
         int centerY = y + iconSize/2;
-        tft.fillCircle(centerX - 8, centerY - 6, 2, THEME_BG);
-        tft.fillCircle(centerX - 1, centerY - 3, 2, THEME_BG);
-        tft.fillCircle(centerX + 7, centerY + 1, 2, THEME_BG);
-        tft.fillCircle(centerX - 4, centerY + 6, 2, THEME_BG);
+        uiFillCircle(centerX - 8, centerY - 6, 2, THEME_BG);
+        uiFillCircle(centerX - 1, centerY - 3, 2, THEME_BG);
+        uiFillCircle(centerX + 7, centerY + 1, 2, THEME_BG);
+        uiFillCircle(centerX - 4, centerY + 6, 2, THEME_BG);
       }
       break;
     case XY_PAD: // XY PAD - crosshairs
@@ -336,9 +344,9 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int centerX = x + iconSize/2;
         int centerY = y + iconSize/2;
         int crossSize = 14;
-        tft.drawFastHLine(centerX - crossSize/2, centerY, crossSize, THEME_BG);
-        tft.drawFastVLine(centerX, centerY - crossSize/2, crossSize, THEME_BG);
-        tft.fillCircle(centerX, centerY, 3, THEME_BG);
+        uiDrawFastHLine(centerX - crossSize/2, centerY, crossSize, THEME_BG);
+        uiDrawFastVLine(centerX, centerY - crossSize/2, crossSize, THEME_BG);
+        uiFillCircle(centerX, centerY, 3, THEME_BG);
       }
       break;
     case ARPEGGIATOR: // ARP - ascending notes
@@ -346,7 +354,7 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int centerX = x + iconSize/2;
         int centerY = y + iconSize/2;
         for (int i = 0; i < 4; i++) {
-          tft.fillCircle(centerX - 7 + i*5, centerY + 5 - i*3, 2, THEME_BG);
+          uiFillCircle(centerX - 7 + i*5, centerY + 5 - i*3, 2, THEME_BG);
         }
       }
       break;
@@ -359,7 +367,7 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int startY = y + (iconSize - totalH) / 2;
         for (int r = 0; r < 3; r++) {
           for (int c = 0; c < 4; c++) {
-            tft.drawRect(startX + c*(cellW+gapX), startY + r*(cellH+gapY), cellW, cellH, THEME_BG);
+            uiDrawRect(startX + c*(cellW+gapX), startY + r*(cellH+gapY), cellW, cellH, THEME_BG);
           }
         }
       }
@@ -369,9 +377,9 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
         int centerX = x + iconSize/2;
         int centerY = y + iconSize/2;
         int lineWidth = 14;
-        tft.fillRect(centerX - lineWidth/2, centerY + 4, lineWidth, 2, THEME_BG);
-        tft.fillRect(centerX - lineWidth/2, centerY, lineWidth, 2, THEME_BG);
-        tft.fillRect(centerX - lineWidth/2, centerY - 4, lineWidth, 2, THEME_BG);
+        uiFillRect(centerX - lineWidth/2, centerY + 4, lineWidth, 2, THEME_BG);
+        uiFillRect(centerX - lineWidth/2, centerY, lineWidth, 2, THEME_BG);
+        uiFillRect(centerX - lineWidth/2, centerY - 4, lineWidth, 2, THEME_BG);
       }
       break;
     case LFO: // LFO - simple sine wave line
@@ -389,7 +397,7 @@ void drawAppGraphics(AppMode mode, int x, int y, int iconSize) {
           int py = centerY + (int)(6 * sin(angle));
           
           // Draw line from last point to current point
-          tft.drawLine(lastX, lastY, px, py, THEME_BG);
+          uiDrawLine(lastX, lastY, px, py, THEME_BG);
           
           lastX = px;
           lastY = py;

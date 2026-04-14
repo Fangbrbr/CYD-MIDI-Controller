@@ -3,6 +3,38 @@
 
 #include "common_definitions.h"
 
+// =====================================================
+// DISPLAY ABSTRACTION LAYER
+// All display operations should go through these functions
+// This allows easy migration between TFT_eSPI and Arduino_GFX
+// =====================================================
+
+// Core display functions
+void uiInit();
+void uiSetRotation(int rotation);
+void uiFillScreen(uint16_t color);
+void uiSetTextColor(uint16_t fgColor, uint16_t bgColor = 0xFFFF);
+
+// Drawing primitives
+void uiDrawPixel(int x, int y, uint16_t color);
+void uiDrawLine(int x1, int y1, int x2, int y2, uint16_t color);
+void uiDrawFastHLine(int x, int y, int w, uint16_t color);
+void uiDrawFastVLine(int x, int y, int h, uint16_t color);
+void uiDrawRect(int x, int y, int w, int h, uint16_t color);
+void uiFillRect(int x, int y, int w, int h, uint16_t color);
+void uiDrawCircle(int x, int y, int r, uint16_t color);
+void uiFillCircle(int x, int y, int r, uint16_t color);
+void uiDrawRoundRect(int x, int y, int w, int h, int r, uint16_t color);
+void uiFillRoundRect(int x, int y, int w, int h, int r, uint16_t color);
+
+// Text functions
+void uiDrawString(String text, int x, int y, int font);
+void uiDrawCentreString(String text, int x, int y, int font);
+
+// =====================================================
+// HIGH-LEVEL UI COMPONENTS
+// =====================================================
+
 // UI function declarations
 void updateTouch();
 void updateStatus();
@@ -11,7 +43,10 @@ void drawRoundButton(int x, int y, int w, int h, String text, uint16_t color, bo
 void drawHeader(String title, String subtitle = "");
 void exitToMenu();
 
-// UI implementations
+// =====================================================
+// UI IMPLEMENTATIONS
+// =====================================================
+
 void updateTouch() {
   touch.wasPressed = touch.isPressed;
   touch.isPressed = ts.tirqTouched() && ts.touched();
@@ -34,24 +69,24 @@ void drawRoundButton(int x, int y, int w, int h, String text, uint16_t color, bo
   uint16_t borderColor = color;
   uint16_t textColor = pressed ? THEME_BG : color;
   
-  tft.fillRoundRect(x, y, w, h, 8, bgColor);
-  tft.drawRoundRect(x, y, w, h, 8, borderColor);
-  tft.drawRoundRect(x+1, y+1, w-2, h-2, 7, borderColor);
+  uiFillRoundRect(x, y, w, h, 8, bgColor);
+  uiDrawRoundRect(x, y, w, h, 8, borderColor);
+  uiDrawRoundRect(x+1, y+1, w-2, h-2, 7, borderColor);
   
-  tft.setTextColor(textColor, bgColor);
-  tft.drawCentreString(text, x + w/2, y + h/2 - 8, 2);
+  uiSetTextColor(textColor, bgColor);
+  uiDrawCentreString(text, x + w/2, y + h/2 - 8, 2);
 }
 
 void drawHeader(String title, String subtitle) {
-  tft.fillRect(0, 0, 320, 45, THEME_SURFACE);
-  tft.drawFastHLine(0, 45, 320, THEME_PRIMARY);
+  uiFillRect(0, 0, 320, 45, THEME_SURFACE);
+  uiDrawFastHLine(0, 45, 320, THEME_PRIMARY);
   
-  tft.setTextColor(THEME_TEXT, THEME_SURFACE);
-  tft.drawCentreString(title, 160, 8, 4);
+  uiSetTextColor(THEME_TEXT, THEME_SURFACE);
+  uiDrawCentreString(title, 160, 8, 4);
   
   if (subtitle.length() > 0) {
-    tft.setTextColor(THEME_TEXT_DIM, THEME_SURFACE);
-    tft.drawCentreString(subtitle, 160, 28, 2);
+    uiSetTextColor(THEME_TEXT_DIM, THEME_SURFACE);
+    uiDrawCentreString(subtitle, 160, 28, 2);
   }
   
   drawRoundButton(10, 10, 50, 25, "BACK", THEME_ERROR);
