@@ -45,7 +45,7 @@ void initializeLFOMode() {
 }
 
 void drawLFOMode() {
-  uiFillScreen(THEME_BG);
+  tft.fillScreen(THEME_BG);
   drawHeader("LFO MOD", lfo.pitchWheelMode ? "Pitchwheel" : ("CC " + String(lfo.ccTarget)));
   
   drawLFOControls();
@@ -60,9 +60,9 @@ void drawLFOControls() {
   drawRoundButton(10, y, 60, 25, lfo.isRunning ? "STOP" : "START", 
                  lfo.isRunning ? THEME_ERROR : THEME_SUCCESS);
   
-  uiSetTextColor(THEME_TEXT, THEME_BG);
-  uiDrawString("Rate:", 80, y + 6, 1);
-  uiDrawString(String(lfo.rate, 1) + "Hz", 115, y + 6, 1);
+  tft.setTextColor(THEME_TEXT, THEME_BG);
+  tft.drawString("Rate:", 80, y + 6, 1);
+  tft.drawString(String(lfo.rate, 1) + "Hz", 115, y + 6, 1);
   drawRoundButton(160, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(190, y, 25, 25, "+", THEME_SECONDARY);
   
@@ -72,26 +72,26 @@ void drawLFOControls() {
   y += spacing;
   
   // Amount
-  uiDrawString("Amount:", 10, y + 6, 1);
-  uiDrawString(String(lfo.amount), 60, y + 6, 1);
+  tft.drawString("Amount:", 10, y + 6, 1);
+  tft.drawString(String(lfo.amount), 60, y + 6, 1);
   drawRoundButton(85, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(115, y, 25, 25, "+", THEME_SECONDARY);
   
   // Amount bar
   int barW = 100;
   int barX = 150;
-  uiDrawRect(barX, y + 8, barW, 10, THEME_TEXT_DIM);
+  tft.drawRect(barX, y + 8, barW, 10, THEME_TEXT_DIM);
   int fillW = (barW * lfo.amount) / 127;
-  uiFillRect(barX + 1, y + 9, fillW, 8, THEME_PRIMARY);
+  tft.fillRect(barX + 1, y + 9, fillW, 8, THEME_PRIMARY);
   
   y += spacing;
   
   // Target selection
-  uiDrawString("Target:", 10, y + 6, 1);
+  tft.drawString("Target:", 10, y + 6, 1);
   if (lfo.pitchWheelMode) {
-    uiDrawString("PITCH", 60, y + 6, 1);
+    tft.drawString("PITCH", 60, y + 6, 1);
   } else {
-    uiDrawString("CC" + String(lfo.ccTarget), 60, y + 6, 1);
+    tft.drawString("CC" + String(lfo.ccTarget), 60, y + 6, 1);
   }
   
   drawRoundButton(110, y, 25, 25, "-", THEME_SECONDARY);
@@ -101,17 +101,17 @@ void drawLFOControls() {
   y += spacing;
   
   // Current value display
-  uiSetTextColor(THEME_PRIMARY, THEME_BG);
-  uiDrawString("Value: ", 10, y, 1);
-  uiSetTextColor(THEME_ACCENT, THEME_BG);
-  uiDrawString(String(lfo.lastValue), 60, y, 2);
+  tft.setTextColor(THEME_PRIMARY, THEME_BG);
+  tft.drawString("Value: ", 10, y, 1);
+  tft.setTextColor(THEME_ACCENT, THEME_BG);
+  tft.drawString(String(lfo.lastValue), 60, y, 2);
   
   // Status indicator
   if (lfo.isRunning) {
-    uiFillCircle(250, y + 8, 8, THEME_SUCCESS);
-    uiDrawCircle(250, y + 8, 8, THEME_TEXT);
+    tft.fillCircle(250, y + 8, 8, THEME_SUCCESS);
+    tft.drawCircle(250, y + 8, 8, THEME_TEXT);
   } else {
-    uiDrawCircle(250, y + 8, 8, THEME_TEXT_DIM);
+    tft.drawCircle(250, y + 8, 8, THEME_TEXT_DIM);
   }
 }
 
@@ -122,7 +122,7 @@ void drawWaveform() {
   int waveW = 200;
   int waveH = 30;
   
-  uiDrawRect(waveX, waveY, waveW, waveH, THEME_TEXT_DIM);
+  tft.drawRect(waveX, waveY, waveW, waveH, THEME_TEXT_DIM);
   
   // Draw waveform based on type
   for (int x = 0; x < waveW - 2; x++) {
@@ -145,7 +145,7 @@ void drawWaveform() {
     }
     
     int y = waveY + waveH/2 - (value * waveH/4);
-    uiDrawPixel(waveX + 1 + x, y, THEME_PRIMARY);
+    tft.drawPixel(waveX + 1 + x, y, THEME_PRIMARY);
   }
   
   // Phase indicator removed per user request
@@ -299,7 +299,7 @@ float calculateLFOValue() {
 }
 
 void sendLFOValue(int value) {
-  if (!deviceConnected && !ENABLE_SERIAL_MIDI) return;
+  if (!deviceConnected) return;
   
   if (lfo.pitchWheelMode) {
     // Send pitchwheel (14-bit value already calculated)
@@ -307,17 +307,11 @@ void sendLFOValue(int value) {
     byte msb = (value >> 7) & 0x7F;
     
     // Pitchwheel: 0xE0, LSB, MSB
-    if (deviceConnected) {
-      midiPacket[2] = 0xE0;
-      midiPacket[3] = lsb;
-      midiPacket[4] = msb;
-      pCharacteristic->setValue(midiPacket, 5);
-      pCharacteristic->notify();
-    }
-    // Also send via Serial
-    #if ENABLE_SERIAL_MIDI
-      sendSerialPitchBend(value);
-    #endif
+    midiPacket[2] = 0xE0;
+    midiPacket[3] = lsb;
+    midiPacket[4] = msb;
+    pCharacteristic->setValue(midiPacket, 5);
+    pCharacteristic->notify();
   } else {
     // Send regular CC
     sendMIDI(0xB0, lfo.ccTarget, value);

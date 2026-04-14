@@ -2,10 +2,6 @@
 #define MIDI_UTILS_H
 
 #include "common_definitions.h"
-#include "serial_midi_dispatcher.h"
-
-// Enable Serial MIDI output (for USB/Serial connection to DAW or other MIDI devices)
-#define ENABLE_SERIAL_MIDI 1
 
 // Scale definitions
 Scale scales[] = {
@@ -20,56 +16,13 @@ const int NUM_SCALES = 6;
 
 // MIDI utility functions
 void sendMIDI(byte cmd, byte note, byte vel) {
-  if (!deviceConnected && !serialMidiEnabled) return;
+  if (!deviceConnected) return;
   
   midiPacket[2] = cmd;
   midiPacket[3] = note;
   midiPacket[4] = vel;
-  
-  // Send via BLE if connected
-  if (deviceConnected) {
-    pCharacteristic->setValue(midiPacket, 5);
-    pCharacteristic->notify();
-  }
-  
-  // Also send via Serial if enabled
-  #if ENABLE_SERIAL_MIDI
-    sendSerialMIDI(cmd, note, vel);
-  #endif
-}
-
-// Send MIDI via Serial (USB or hardware UART)
-// Format: Standard MIDI over Serial (3 bytes: status, data1, data2)
-void sendSerialMIDI(byte cmd, byte note, byte vel) {
-  // Extract command type and channel
-  byte cmdType = cmd & 0xF0;
-  byte channel = cmd & 0x0F;
-  
-  // Use the serial dispatcher with proper channel handling
-  switch (cmdType) {
-    case 0x90: // Note On
-      sendSerialNoteOn(note, vel);
-      break;
-    case 0x80: // Note Off
-      sendSerialNoteOff(note, vel);
-      break;
-    default:
-      // For other commands, use raw send
-      sendRawSerialMIDI(cmd, note, vel);
-      break;
-  }
-}
-
-// Send pitch bend via Serial (14-bit value)
-void sendSerialPitchBend(int value) {
-  // Delegate to serial dispatcher
-  ::sendSerialPitchBend(value);
-}
-
-// Send CC via Serial
-void sendSerialCC(byte cc, byte value) {
-  // Delegate to serial dispatcher
-  ::sendSerialCC(cc, value);
+  pCharacteristic->setValue(midiPacket, 5);
+  pCharacteristic->notify();
 }
 
 int getNoteInScale(int scaleIndex, int degree, int octave) {
@@ -91,13 +44,9 @@ String getNoteNameFromMIDI(int midiNote) {
 }
 
 void stopAllModes() {
-  // Stop all notes via BLE and Serial
   for (int i = 0; i < 128; i++) {
     sendMIDI(0x80, i, 0);
   }
-  
-  // Also send explicit all-notes-off via serial
-  sendSerialAllNotesOff();
 }
 
 #endif

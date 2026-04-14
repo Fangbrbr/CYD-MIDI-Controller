@@ -75,7 +75,7 @@ void initializePhysicsDropMode() {
 }
 
 void drawPhysicsDropMode() {
-  uiFillScreen(THEME_BG);
+  tft.fillScreen(THEME_BG);
   drawHeader("DROP", platformMode ? "Platform Edit" : "Tap to Drop");
   
   // Controls
@@ -87,11 +87,11 @@ void drawPhysicsDropMode() {
   drawRoundButton(270, 200, 40, 25, "OCT", THEME_PRIMARY);
   
   // Status display
-  uiSetTextColor(THEME_TEXT_DIM, THEME_BG);
+  tft.setTextColor(THEME_TEXT_DIM, THEME_BG);
   String keyName = getNoteNameFromMIDI(dropKey);
-  uiDrawString(keyName + " " + scales[dropScale].name, 10, 180, 1);
-  uiDrawString("Oct:" + String(dropOctave), 150, 180, 1);
-  uiDrawString("Balls:" + String(numActiveDropBalls), 220, 180, 1);
+  tft.drawString(keyName + " " + scales[dropScale].name, 10, 180, 1);
+  tft.drawString("Oct:" + String(dropOctave), 150, 180, 1);
+  tft.drawString("Balls:" + String(numActiveDropBalls), 220, 180, 1);
   
   drawPlatforms();
   drawDropBalls();
@@ -109,8 +109,8 @@ void drawDropBalls() {
       continue;
     }
     
-    uiFillCircle(dropBalls[i].x, dropBalls[i].y, dropBalls[i].size, dropBalls[i].color);
-    uiDrawCircle(dropBalls[i].x, dropBalls[i].y, dropBalls[i].size, THEME_TEXT);
+    tft.fillCircle(dropBalls[i].x, dropBalls[i].y, dropBalls[i].size, dropBalls[i].color);
+    tft.drawCircle(dropBalls[i].x, dropBalls[i].y, dropBalls[i].size, THEME_TEXT);
   }
 }
 
@@ -129,12 +129,12 @@ void drawPlatforms() {
     }
     
     // Draw angled rectangle (simplified as normal rectangle for now)
-    uiFillRect(platforms[i].x, platforms[i].y, platforms[i].w, platforms[i].h, color);
-    uiDrawRect(platforms[i].x, platforms[i].y, platforms[i].w, platforms[i].h, THEME_TEXT);
+    tft.fillRect(platforms[i].x, platforms[i].y, platforms[i].w, platforms[i].h, color);
+    tft.drawRect(platforms[i].x, platforms[i].y, platforms[i].w, platforms[i].h, THEME_TEXT);
     
     // Show note name
-    uiSetTextColor(THEME_BG, color);
-    uiDrawCentreString(platforms[i].noteName, 
+    tft.setTextColor(THEME_BG, color);
+    tft.drawCentreString(platforms[i].noteName, 
                         platforms[i].x + platforms[i].w/2, 
                         platforms[i].y + platforms[i].h/2 - 4, 1);
   }
@@ -269,7 +269,7 @@ void updatePhysics() {
   // Clear previous ball positions only
   for (int i = 0; i < MAX_DROP_BALLS; i++) {
     if (dropBalls[i].active) {
-      uiFillCircle(lastX[i], lastY[i], dropBalls[i].size + 1, THEME_BG);
+      tft.fillCircle(lastX[i], lastY[i], dropBalls[i].size + 1, THEME_BG);
     }
   }
   

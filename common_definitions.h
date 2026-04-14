@@ -1,17 +1,7 @@
 #ifndef COMMON_DEFINITIONS_H
 #define COMMON_DEFINITIONS_H
 
-// Display driver selection
-#ifndef USE_ARDUINO_GFX
-  #define USE_TFT_ESPI
-#endif
-
-#ifdef USE_TFT_ESPI
-  #include <TFT_eSPI.h>
-#else
-  #include <Arduino_GFX_Library.h>
-#endif
-
+#include <TFT_eSPI.h>
 #include <XPT2046_Touchscreen.h>
 #include <BLEDevice.h>
 
@@ -67,11 +57,7 @@ extern Scale scales[];
 extern const int NUM_SCALES;
 
 // Global objects - declared in main file
-#ifdef USE_TFT_ESPI
-  extern TFT_eSPI tft;
-#else
-  extern Arduino_GFX *display;
-#endif
+extern TFT_eSPI tft;
 extern XPT2046_Touchscreen ts;
 extern BLECharacteristic *pCharacteristic;
 extern bool deviceConnected;

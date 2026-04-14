@@ -41,7 +41,7 @@ void initializeSequencerMode() {
 }
 
 void drawSequencerMode() {
-  uiFillScreen(THEME_BG);
+  tft.fillScreen(THEME_BG);
   drawHeader("BEATS", String(bpm) + " BPM");
   
   drawSequencerGrid();
@@ -54,8 +54,8 @@ void drawSequencerMode() {
   drawRoundButton(180, 200, 40, 25, "BPM+", THEME_SECONDARY);
   
   // BPM display
-  uiSetTextColor(THEME_TEXT_DIM, THEME_BG);
-  uiDrawString(String(bpm), 240, 207, 2);
+  tft.setTextColor(THEME_TEXT_DIM, THEME_BG);
+  tft.drawString(String(bpm), 240, 207, 2);
 }
 
 void drawSequencerGrid() {
@@ -73,8 +73,8 @@ void drawSequencerGrid() {
     int y = gridY + track * (cellH + spacing + 3);
     
     // Track name with color coding
-    uiSetTextColor(trackColors[track], THEME_BG);
-    uiDrawString(trackLabels[track], gridX, y + 12, 1);
+    tft.setTextColor(trackColors[track], THEME_BG);
+    tft.drawString(trackLabels[track], gridX, y + 12, 1);
     
     // Steps - 16 steps in 808 style
     for (int step = 0; step < SEQ_STEPS; step++) {
@@ -91,11 +91,11 @@ void drawSequencerGrid() {
       
       // Highlight every 4th step (like 808)
       if (step % 4 == 0) {
-        uiDrawRect(x-1, y-1, cellW+2, cellH+2, THEME_TEXT_DIM);
+        tft.drawRect(x-1, y-1, cellW+2, cellH+2, THEME_TEXT_DIM);
       }
       
-      uiFillRect(x, y, cellW, cellH, color);
-      uiDrawRect(x, y, cellW, cellH, THEME_TEXT_DIM);
+      tft.fillRect(x, y, cellW, cellH, color);
+      tft.drawRect(x, y, cellW, cellH, THEME_TEXT_DIM);
     }
   }
 }

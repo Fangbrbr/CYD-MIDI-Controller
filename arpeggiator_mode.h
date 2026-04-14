@@ -58,7 +58,7 @@ void initializeArpeggiatorMode() {
 }
 
 void drawArpeggiatorMode() {
-  uiFillScreen(THEME_BG);
+  tft.fillScreen(THEME_BG);
   drawHeader("ARPEGGIATOR", "Piano Chord Arps");
   
   drawArpControls();
@@ -70,65 +70,65 @@ void drawArpControls() {
   int spacing = 25;
   
   // Pattern and chord type
-  uiSetTextColor(THEME_TEXT, THEME_BG);
-  uiDrawString("Pattern:", 10, y + 6, 1);
+  tft.setTextColor(THEME_TEXT, THEME_BG);
+  tft.drawString("Pattern:", 10, y + 6, 1);
   drawRoundButton(65, y, 60, 25, patternNames[arp.pattern], THEME_WARNING);
   drawRoundButton(130, y, 25, 25, "<", THEME_SECONDARY);
   drawRoundButton(160, y, 25, 25, ">", THEME_SECONDARY);
   
   // Chord type
-  uiDrawString("Type:", 200, y + 6, 1);
+  tft.drawString("Type:", 200, y + 6, 1);
   drawRoundButton(240, y, 50, 25, chordTypeNames[arp.chordType], THEME_ACCENT);
   
   y += spacing;
   
   // Octaves and Speed
-  uiDrawString("Octaves:", 10, y + 6, 1);
-  uiDrawString(String(arp.octaves), 70, y + 6, 1);
+  tft.drawString("Octaves:", 10, y + 6, 1);
+  tft.drawString(String(arp.octaves), 70, y + 6, 1);
   drawRoundButton(90, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(120, y, 25, 25, "+", THEME_SECONDARY);
   
   // Speed
-  uiDrawString("Speed:", 160, y + 6, 1);
+  tft.drawString("Speed:", 160, y + 6, 1);
   String speedText;
   if (arp.speed == 4) speedText = "4th";
   else if (arp.speed == 8) speedText = "8th";
   else if (arp.speed == 16) speedText = "16th";
   else if (arp.speed == 32) speedText = "32nd";
-  uiDrawString(speedText, 210, y + 6, 1);
+  tft.drawString(speedText, 210, y + 6, 1);
   drawRoundButton(240, y, 25, 25, "+", THEME_SECONDARY);
   drawRoundButton(270, y, 25, 25, "-", THEME_SECONDARY);
   
   y += spacing;
   
   // BPM Control
-  uiDrawString("BPM:", 10, y + 6, 1);
-  uiDrawString(String(arp.bpm), 50, y + 6, 1);
+  tft.drawString("BPM:", 10, y + 6, 1);
+  tft.drawString(String(arp.bpm), 50, y + 6, 1);
   drawRoundButton(80, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(110, y, 25, 25, "+", THEME_SECONDARY);
   
   y += spacing;
   
   // Piano octave controls
-  uiDrawString("Piano Oct:", 10, y + 6, 1);
-  uiDrawString(String(pianoOctave), 80, y + 6, 1);
+  tft.drawString("Piano Oct:", 10, y + 6, 1);
+  tft.drawString(String(pianoOctave), 80, y + 6, 1);
   drawRoundButton(100, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(130, y, 25, 25, "+", THEME_SECONDARY);
   
   // Current status
   if (arp.isPlaying && arp.triggeredKey != -1) {
-    uiSetTextColor(THEME_PRIMARY, THEME_BG);
+    tft.setTextColor(THEME_PRIMARY, THEME_BG);
     String keyName = getNoteNameFromMIDI(arp.triggeredKey);
-    uiDrawString("Arping: " + keyName + " " + chordTypeNames[arp.chordType], 170, y + 6, 1);
+    tft.drawString("Arping: " + keyName + " " + chordTypeNames[arp.chordType], 170, y + 6, 1);
   }
   
   y += spacing;
   
   // Current note display
   if (arp.currentNote != -1) {
-    uiSetTextColor(THEME_ACCENT, THEME_BG);
+    tft.setTextColor(THEME_ACCENT, THEME_BG);
     String currentNoteName = getNoteNameFromMIDI(arp.currentNote);
-    uiDrawString("♪ " + currentNoteName, 10, y + 6, 2);
+    tft.drawString("♪ " + currentNoteName, 10, y + 6, 2);
   }
 }
 
@@ -152,11 +152,11 @@ void drawPianoKeys() {
       textColor = isPressed ? THEME_BG : THEME_SURFACE;
     }
     
-    uiFillRect(x + 1, keyY + 1, keyWidth - 2, keyHeight - 2, bgColor);
-    uiDrawRect(x, keyY, keyWidth, keyHeight, THEME_PRIMARY);
+    tft.fillRect(x + 1, keyY + 1, keyWidth - 2, keyHeight - 2, bgColor);
+    tft.drawRect(x, keyY, keyWidth, keyHeight, THEME_PRIMARY);
     
-    uiSetTextColor(textColor, bgColor);
-    uiDrawCentreString(noteName, x + keyWidth/2, keyY + keyHeight/2 - 6, 1);
+    tft.setTextColor(textColor, bgColor);
+    tft.drawCentreString(noteName, x + keyWidth/2, keyY + keyHeight/2 - 6, 1);
   }
 }
 
