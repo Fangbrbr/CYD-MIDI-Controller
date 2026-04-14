@@ -31,7 +31,7 @@ void initializeKeyboardMode() {
 }
 
 void drawKeyboardMode() {
-  tft.fillScreen(THEME_BG);
+  uiFillScreen(THEME_BG);
   drawHeader("KEYS", scales[keyboardScale].name + " Key " + getNoteNameFromMIDI(keyboardKey));
   
   // Draw keys - two rows
@@ -49,8 +49,8 @@ void drawKeyboardMode() {
   drawRoundButton(220, 180, 40, 25, "KEY+", THEME_WARNING);
   
   // Status display
-  tft.setTextColor(THEME_TEXT_DIM, THEME_BG);
-  tft.drawString("Octave " + String(keyboardOctave) + " | " + 
+  uiSetTextColor(THEME_TEXT_DIM, THEME_BG);
+  uiDrawString("Octave " + String(keyboardOctave) + " | " + 
                scales[keyboardScale].name + " in " + getNoteNameFromMIDI(keyboardKey), 10, 215, 1);
 }
 
@@ -64,16 +64,16 @@ void drawKeyboardKey(int row, int keyIndex, bool pressed) {
   uint16_t borderColor = THEME_PRIMARY;
   uint16_t textColor = pressed ? THEME_BG : THEME_TEXT;
   
-  tft.fillRect(x + 1, keyY + 1, keyWidth - 2, keyHeight - 2, bgColor);
-  tft.drawRect(x, keyY, keyWidth, keyHeight, borderColor);
+  uiFillRect(x + 1, keyY + 1, keyWidth - 2, keyHeight - 2, bgColor);
+  uiDrawRect(x, keyY, keyWidth, keyHeight, borderColor);
   
   // Row 0 = base octave, Row 1 = octave higher
   // Apply key signature transpose
   int note = getNoteInScale(keyboardScale, keyIndex, keyboardOctave + row) + keyboardKey;
   String noteName = getNoteNameFromMIDI(note);
   
-  tft.setTextColor(textColor, bgColor);
-  tft.drawCentreString(noteName, x + keyWidth/2, keyY + keyHeight/2 - 6, 1);
+  uiSetTextColor(textColor, bgColor);
+  uiDrawCentreString(noteName, x + keyWidth/2, keyY + keyHeight/2 - 6, 1);
 }
 
 void handleKeyboardMode() {

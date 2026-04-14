@@ -1,0 +1,146 @@
+name: Arduino CI/CD
+
+on:
+  push:
+    branches: [ main, master, develop ]
+    tags: [ 'v*.*.*' ]
+  pull_request:
+    branches: [ main, master, develop ]
+  workflow_dispatch:
+
+env:
+  SKETCH_NAME: CYD-MIDI-Controller
+  ARDUINO_BOARD: esp32:esp32:esp32
+  TFT_ESPI_SETUP_PATH: libraries/TFT_eSPI/User_Setups
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Build with both display drivers
+        driver: [TFT_eSPI, Arduino_GFX]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v1.1.1
+      
+      - name: Install ESP32 Board Support
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@2.0.17
+      
+      - name: Install Required Libraries
+        run: |
+          arduino-cli lib install "XPT2046_Touchscreen"
+          arduino-cli lib install "TFT_eSPI"
+          arduino-cli lib install "Arduino_GFX"
+          arduino-cli lib install "BLEDevice"
+      
+      - name: Configure TFT_eSPI User Setup
+        if: matrix.driver == 'TFT_ESPI'
+        run: |
+          # Copy our custom User_Setup.h to TFT_eSPI library
+          mkdir -p $(arduino-cli config get directories.user)/libraries/TFT_eSPI/User_Setups
+          cp src/User_Setup.h $(arduino-cli config get directories.user)/libraries/TFT_eSPI/User_Setups/
+          
+          # Update the User_Setup_Select.h to include our setup
+          echo "#include <User_Setups/User_Setup.h>" > $(arduino-cli config get directories.user)/libraries/TFT_eSPI/User_Setup_Select.h
+      
+      - name: Create platformio.ini for build configuration
+        run: |
+          cat > platformio_override.ini << EOF
+          [platformio]
+          default_envs = esp32-${{ matrix.driver }}
+          
+          [env:esp32-TFT_eSPI]
+          build_flags = 
+            -D USE_TFT_ESPI
+            -D CORE_DEBUG_LEVEL=3
+          
+          [env:esp32-Arduino_GFX]
+          build_flags = 
+            -D USE_ARDUINO_GFX
+            -D CORE_DEBUG_LEVEL=3
+          EOF
+      
+      - name: Compile Sketch (TFT_eSPI)
+        if: matrix.driver == 'TFT_ESPI'
+        run: |
+          arduino-cli compile \
+            --fqbn ${{ env.ARDUINO_BOARD }} \
+            --build-property "compiler.cpp.extra_defs=-D USE_TFT_ESPI" \
+            --output-dir ./build \
+            ${{ env.SKETCH_NAME }}.ino
+      
+      - name: Compile Sketch (Arduino_GFX)
+        if: matrix.driver == 'Arduino_GFX'
+        run: |
+          arduino-cli compile \
+            --fqbn ${{ env.ARDUINO_BOARD }} \
+            --build-property "compiler.cpp.extra_defs=-D USE_ARDUINO_GFX" \
+            --output-dir ./build \
+            ${{ env.SKETCH_NAME }}.ino
+      
+      - name: Rename Binary with Driver Info
+        run: |
+          cd build
+          for bin in *.bin; do
+            if [[ "$bin" == *".ino.bin" ]]; then
+              new_name="${{ env.SKETCH_NAME }}-${{ matrix.driver }}-${{ github.sha::7 }}.bin"
+              mv "$bin" "$new_name"
+              echo "Renamed $bin to $new_name"
+            fi
+          done
+      
+      - name: Upload Firmware Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.driver }}-${{ github.sha::7 }}
+          path: build/*.bin
+          retention-days: 30
+      
+      - name: Generate Build Report
+        run: |
+          echo "## Build Report: ${{ matrix.driver }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha::7 }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Driver:** ${{ matrix.driver }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Board:** ${{ env.ARDUINO_BOARD }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Build Output" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          ls -lh build/*.bin 2>/dev/null || echo "No binaries found" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Download All Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./firmware
+          merge-multiple: true
+      
+      - name: List Firmware Files
+        run: |
+          echo "Available firmware files:"
+          find ./firmware -name "*.bin" -type f
+          ls -lh ./firmware/
+      
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            firmware/*.bin
+          generate_release_notes: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -43,7 +43,7 @@ void calculateGridLayout() {
 }
 
 void drawGridPianoMode() {
-  tft.fillScreen(THEME_BG);
+  uiFillScreen(THEME_BG);
   drawHeader("GRID PIANO", "4ths Layout");
   
   // Grid area
@@ -64,13 +64,13 @@ void drawGridPianoMode() {
   drawRoundButton(60, 200, 40, 25, "OCT+", THEME_SECONDARY);
   
   // Octave display
-  tft.setTextColor(THEME_TEXT_DIM, THEME_BG);
-  tft.drawString("Oct " + String(gridOctave), 110, 207, 1);
+  uiSetTextColor(THEME_TEXT_DIM, THEME_BG);
+  uiDrawString("Oct " + String(gridOctave), 110, 207, 1);
   
   // Current note display
   if (gridPressedNote != -1) {
-    tft.setTextColor(THEME_PRIMARY, THEME_BG);
-    tft.drawString("Playing: " + getNoteNameFromMIDI(gridPressedNote), 180, 207, 1);
+    uiSetTextColor(THEME_PRIMARY, THEME_BG);
+    uiDrawString("Playing: " + getNoteNameFromMIDI(gridPressedNote), 180, 207, 1);
   }
 }
 
@@ -101,13 +101,13 @@ void drawGridCell(int row, int col, bool pressed) {
     textColor = THEME_TEXT;
   }
   
-  tft.fillRect(x, y, cellW, cellH, bgColor);
-  tft.drawRect(x, y, cellW, cellH, THEME_PRIMARY);
+  uiFillRect(x, y, cellW, cellH, bgColor);
+  uiDrawRect(x, y, cellW, cellH, THEME_PRIMARY);
   
   // Note name
   String noteName = getNoteNameFromMIDI(note);
-  tft.setTextColor(textColor, bgColor);
-  tft.drawCentreString(noteName, x + cellW/2, y + cellH/2 - 6, 1);
+  uiSetTextColor(textColor, bgColor);
+  uiDrawCentreString(noteName, x + cellW/2, y + cellH/2 - 6, 1);
 }
 
 void handleGridPianoMode() {
@@ -183,11 +183,11 @@ void handleGridPianoMode() {
     
     // Update display
     if (gridPressedNote != -1) {
-      tft.fillRect(180, 200, 140, 16, THEME_BG);
-      tft.setTextColor(THEME_PRIMARY, THEME_BG);
-      tft.drawString("Playing: " + getNoteNameFromMIDI(gridPressedNote), 180, 207, 1);
+      uiFillRect(180, 200, 140, 16, THEME_BG);
+      uiSetTextColor(THEME_PRIMARY, THEME_BG);
+      uiDrawString("Playing: " + getNoteNameFromMIDI(gridPressedNote), 180, 207, 1);
     } else {
-      tft.fillRect(180, 200, 140, 16, THEME_BG);
+      uiFillRect(180, 200, 140, 16, THEME_BG);
     }
   }
 }

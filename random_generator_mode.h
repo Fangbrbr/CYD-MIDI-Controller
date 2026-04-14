@@ -48,7 +48,7 @@ void initializeRandomGeneratorMode() {
 }
 
 void drawRandomGeneratorMode() {
-  tft.fillScreen(THEME_BG);
+  uiFillScreen(THEME_BG);
   drawHeader("RNG JAMS", "Random Music");
   
   drawRandomGenControls();
@@ -62,8 +62,8 @@ void drawRandomGenControls() {
   drawRoundButton(10, y, 60, 25, randomGen.isPlaying ? "STOP" : "PLAY", 
                  randomGen.isPlaying ? THEME_ERROR : THEME_SUCCESS);
   
-  tft.setTextColor(THEME_TEXT, THEME_BG);
-  tft.drawString("Key:", 80, y + 6, 1);
+  uiSetTextColor(THEME_TEXT, THEME_BG);
+  uiDrawString("Key:", 80, y + 6, 1);
   String rootName = getNoteNameFromMIDI(randomGen.rootNote);
   drawRoundButton(110, y, 35, 25, rootName, THEME_PRIMARY);
   drawRoundButton(150, y, 25, 25, "+", THEME_SECONDARY);
@@ -75,8 +75,8 @@ void drawRandomGenControls() {
   y += spacing + 5;
   
   // Octave range
-  tft.drawString("Oct:", 10, y + 6, 1);
-  tft.drawString(String(randomGen.minOctave) + "-" + String(randomGen.maxOctave), 35, y + 6, 1);
+  uiDrawString("Oct:", 10, y + 6, 1);
+  uiDrawString(String(randomGen.minOctave) + "-" + String(randomGen.maxOctave), 35, y + 6, 1);
   drawRoundButton(70, y, 35, 25, "MIN-", THEME_SECONDARY);
   drawRoundButton(110, y, 35, 25, "MIN+", THEME_SECONDARY);
   drawRoundButton(150, y, 35, 25, "MAX-", THEME_SECONDARY);
@@ -85,35 +85,35 @@ void drawRandomGenControls() {
   y += spacing + 5;
   
   // Probability with visual bar
-  tft.drawString("Chance:", 10, y + 6, 1);
-  tft.drawString(String(randomGen.probability) + "%", 55, y + 6, 1);
+  uiDrawString("Chance:", 10, y + 6, 1);
+  uiDrawString(String(randomGen.probability) + "%", 55, y + 6, 1);
   drawRoundButton(85, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(115, y, 25, 25, "+", THEME_SECONDARY);
   
   // Compact probability bar - clear and redraw
   int barW = 80;
   int barX = 145;
-  tft.fillRect(barX, y + 8, barW, 10, THEME_BG); // Clear old bar
-  tft.drawRect(barX, y + 8, barW, 10, THEME_TEXT_DIM);
+  uiFillRect(barX, y + 8, barW, 10, THEME_BG); // Clear old bar
+  uiDrawRect(barX, y + 8, barW, 10, THEME_TEXT_DIM);
   int fillW = (barW * randomGen.probability) / 100;
   if (fillW > 0) {
-    tft.fillRect(barX + 1, y + 9, fillW, 8, THEME_PRIMARY);
+    uiFillRect(barX + 1, y + 9, fillW, 8, THEME_PRIMARY);
   }
   
   y += spacing + 5;
   
   // BPM and subdivision controls
-  tft.drawString("BPM:", 10, y + 6, 1);
-  tft.drawString(String(randomGen.bpm), 40, y + 6, 1);
+  uiDrawString("BPM:", 10, y + 6, 1);
+  uiDrawString(String(randomGen.bpm), 40, y + 6, 1);
   drawRoundButton(65, y, 25, 25, "-", THEME_SECONDARY);
   drawRoundButton(95, y, 25, 25, "+", THEME_SECONDARY);
   
-  tft.drawString("Beat:", 125, y + 6, 1);
+  uiDrawString("Beat:", 125, y + 6, 1);
   String subdivText;
   if (randomGen.subdivision == 4) subdivText = "1/4";
   else if (randomGen.subdivision == 8) subdivText = "1/8";
   else if (randomGen.subdivision == 16) subdivText = "1/16";
-  tft.drawString(subdivText, 160, y + 6, 1);
+  uiDrawString(subdivText, 160, y + 6, 1);
   drawRoundButton(190, y, 25, 25, "<", THEME_SECONDARY);
   drawRoundButton(220, y, 25, 25, ">", THEME_SECONDARY);
   
@@ -121,11 +121,11 @@ void drawRandomGenControls() {
   
   // Current note indicator (compact)
   if (randomGen.currentNote != -1) {
-    tft.setTextColor(THEME_PRIMARY, THEME_BG);
-    tft.drawString("Now: ", 10, y, 1);
+    uiSetTextColor(THEME_PRIMARY, THEME_BG);
+    uiDrawString("Now: ", 10, y, 1);
     String currentNoteName = getNoteNameFromMIDI(randomGen.currentNote);
-    tft.setTextColor(THEME_ACCENT, THEME_BG);
-    tft.drawString(currentNoteName, 45, y, 2);
+    uiSetTextColor(THEME_ACCENT, THEME_BG);
+    uiDrawString(currentNoteName, 45, y, 2);
   }
 }
 

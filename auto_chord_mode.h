@@ -51,7 +51,7 @@ void initializeAutoChordMode() {
 }
 
 void drawAutoChordMode() {
-  tft.fillScreen(THEME_BG);
+  uiFillScreen(THEME_BG);
   drawHeader("CHORD MODE", scales[chordScale].name + " Diatonic");
   
   drawChordKeys();
@@ -63,9 +63,9 @@ void drawAutoChordMode() {
   drawRoundButton(180, 180, 60, 25, "CLEAR", THEME_ERROR);
   
   // Status
-  tft.setTextColor(THEME_TEXT_DIM, THEME_BG);
-  tft.drawString("Oct " + String(chordOctave), 10, 210, 1);
-  tft.drawString("Classic piano chords", 110, 210, 1);
+  uiSetTextColor(THEME_TEXT_DIM, THEME_BG);
+  uiDrawString("Oct " + String(chordOctave), 10, 210, 1);
+  uiDrawString("Classic piano chords", 110, 210, 1);
 }
 
 void drawChordKeys() {
@@ -84,13 +84,13 @@ void drawChordKeys() {
     uint16_t bgColor = chordPressed[i] ? degreeColors[i] : THEME_SURFACE;
     uint16_t textColor = chordPressed[i] ? THEME_BG : degreeColors[i];
     
-    tft.fillRect(x + 2, keyY + 2, keyWidth - 4, keyHeight - 4, bgColor);
-    tft.drawRect(x, keyY, keyWidth, keyHeight, degreeColors[i]);
-    tft.drawRect(x + 1, keyY + 1, keyWidth - 2, keyHeight - 2, degreeColors[i]);
+    uiFillRect(x + 2, keyY + 2, keyWidth - 4, keyHeight - 4, bgColor);
+    uiDrawRect(x, keyY, keyWidth, keyHeight, degreeColors[i]);
+    uiDrawRect(x + 1, keyY + 1, keyWidth - 2, keyHeight - 2, degreeColors[i]);
     
     // Roman numeral
-    tft.setTextColor(textColor, bgColor);
-    tft.drawCentreString(diatonicChords[i].name, x + keyWidth/2, keyY + 20, 4);
+    uiSetTextColor(textColor, bgColor);
+    uiDrawCentreString(diatonicChords[i].name, x + keyWidth/2, keyY + 20, 4);
     
     // Root note name
     int rootNote;
@@ -100,7 +100,7 @@ void drawChordKeys() {
       rootNote = getNoteInScale(chordScale, i, chordOctave);
     }
     String rootName = getNoteNameFromMIDI(rootNote);
-    tft.drawCentreString(rootName, x + keyWidth/2, keyY + 50, 2);
+    uiDrawCentreString(rootName, x + keyWidth/2, keyY + 50, 2);
   }
 }
 
