@@ -1,41 +1,28 @@
 ```
-# Arduino build artifacts
-*.hex
-*.elf
-*.bin
-*.map
-*.d
+# Build artifacts
 *.o
-*.a
-*.so
-*.dylib
-*.dll
+*.obj
+*.hex
+*.bin
+*.elf
+*.map
+*.sym
 
-# Build directories
-build/
-Build/
-.output/
+# PlatformIO specific
+.platformio/
+.piolibdeps/
+.sconsign.dblite
+.pioenvs/
+.firmware.bin
 
-# IDE specific
-.vscode/
-.idea/
-*.swp
-*.swo
+# Dependencies
+lib/
+libs/
 
-# Temporary files
+# Temp files
 *.tmp
-*.log
 *.bak
-*~
-
-# Environment files
-.env
-.env.local
-.env.*
-
-# Dependency management
-node_modules/
-vendor/
+*.backup
 
 # OS generated files
 .DS_Store

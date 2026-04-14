@@ -5,11 +5,20 @@
 
 #include <SPI.h>
 #include <XPT2046_Touchscreen.h>
-#include <TFT_eSPI.h>
 #include <BLEDevice.h>
 #include <BLEUtils.h>
 #include <BLEServer.h>
 #include <BLE2902.h>
+
+// Display driver selection - define one of these in platformio.ini or via build flags:
+// -D USE_TFT_ESPI (default)
+// -D USE_ARDUINO_GFX
+#ifndef USE_ARDUINO_GFX
+  #define USE_TFT_ESPI
+#endif
+
+// Include display driver implementation
+#include "ui_driver.h"
 
 // Include mode files
 #include "keyboard_mode.h"
@@ -36,7 +45,14 @@
 // Global objects
 SPIClass mySpi = SPIClass(VSPI);
 XPT2046_Touchscreen ts(XPT2046_CS, XPT2046_IRQ);
-TFT_eSPI tft = TFT_eSPI();
+
+// Display object is now managed by ui_driver.h
+// For TFT_eSPI: TFT_eSPI tft is declared there
+// For Arduino_GFX: Arduino_GFX *display is declared there
+
+#ifdef USE_TFT_ESPI
+  TFT_eSPI tft = TFT_eSPI();
+#endif
 
 // BLE MIDI globals
 BLECharacteristic *pCharacteristic;

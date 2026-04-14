@@ -7,16 +7,10 @@
 // UI abstraction layer functions defined in ui_elements.h
 // =====================================================
 
-// =====================================================
-// CURRENT IMPLEMENTATION: TFT_eSPI
-// To switch to Arduino_GFX:
-// 1. Uncomment the ARDUINO_GFX section below
-// 2. Comment out the TFT_eSPI section
-// 3. Update common_definitions.h to use Arduino_GFX types
-// =====================================================
+#include "common_definitions.h"
 
 // =====================================================
-// TFT_eSPI IMPLEMENTATION (CURRENT)
+// TFT_eSPI IMPLEMENTATION (DEFAULT)
 // =====================================================
 #ifdef USE_TFT_ESPI
 
